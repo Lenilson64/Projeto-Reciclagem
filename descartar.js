@@ -58,7 +58,7 @@ async function carregarMeusItens() {
         }
 
         listaCache.forEach(function(item) {
-            var textoStatus = 'Aguardando Coletor';
+            var textoStatus = 'Disponível';
             if (item.status === 'reservado') {
                 textoStatus = 'Coleta aceita por ' + (item.nomeColetor || 'Coletor');
             } else if (item.status === 'concluido') {

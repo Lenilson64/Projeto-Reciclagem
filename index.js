@@ -5,45 +5,31 @@ var subtitulo = document.getElementById('modal-subtitulo');
 var boxSelectTipo = document.getElementById('box-select-tipo');
 var selectTipo = document.getElementById('select-tipo-cadastro');
 var formAcesso = document.getElementById('form-acesso');
+var formRecuperar = document.getElementById('form-recuperar');
 var nomeInput = document.getElementById('nome');
 var whatsappInput = document.getElementById('whatsapp');
+var camposSeguranca = document.getElementById('campos-seguranca');
+var perguntaInput = document.getElementById('pergunta-secreta');
+var respostaInput = document.getElementById('resposta-secreta');
+var btnAbrirRecuperar = document.getElementById('btn-abrir-recuperar');
 
-var telaVisitante = document.getElementById('tela-visitante');
-var telaLogado = document.getElementById('tela-logado');
-var btnSairHome = document.getElementById('btn-sair-home');
-
-function atualizarTelaInicial() {
-    var usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
-
-    if (usuarioLogado) {
-        telaVisitante.classList.add('hidden');
-        telaLogado.classList.remove('hidden');
-        btnSairHome.classList.remove('hidden');
-        document.getElementById('nome-usuario-home').innerText = usuarioLogado.nome;
-
-        var opcoesDescartante = document.getElementById('opcoes-descartante');
-        var opcoesColetor = document.getElementById('opcoes-coletor');
-
-        if (usuarioLogado.tipo === 'descartar') {
-            opcoesDescartante.classList.remove('hidden');
-            opcoesDescartante.style.display = 'flex';
-            opcoesColetor.classList.add('hidden');
-            opcoesColetor.style.display = 'none';
-        } else if (usuarioLogado.tipo === 'recolher') {
-            opcoesColetor.classList.remove('hidden');
-            opcoesColetor.style.display = 'flex';
-            opcoesDescartante.classList.add('hidden');
-            opcoesDescartante.style.display = 'none';
-        }
+function redirecionarParaPainel(usuario) {
+    if (usuario.tipo === 'recolher') {
+        window.location.href = 'recolher.html';
     } else {
-        telaVisitante.classList.remove('hidden');
-        telaLogado.classList.add('hidden');
-        btnSairHome.classList.add('hidden');
+        window.location.href = 'descartar.html';
     }
+}
+
+var usuarioJaLogado = JSON.parse(localStorage.getItem('usuarioLogado'));
+if (usuarioJaLogado) {
+    redirecionarParaPainel(usuarioJaLogado);
 }
 
 function abrirModal(acao) {
     formAcesso.reset();
+    formRecuperar.reset();
+    formRecuperar.classList.add('hidden');
     modal.classList.remove('hidden');
 
     if (acao === 'login') {
@@ -54,10 +40,18 @@ function abrirModal(acao) {
         formAcesso.classList.remove('hidden');
         nomeInput.classList.add('hidden');
         nomeInput.required = false;
+
+        camposSeguranca.classList.add('hidden');
+        camposSeguranca.style.display = 'none';
+        perguntaInput.required = false;
+        respostaInput.required = false;
+
+        btnAbrirRecuperar.classList.remove('hidden');
     } else {
         titulo.innerText = 'Criar Conta';
         boxSelectTipo.classList.remove('hidden');
         selectTipo.value = '';
+        btnAbrirRecuperar.classList.add('hidden');
         aoSelecionarTipo('');
     }
 }
@@ -74,6 +68,11 @@ function aoSelecionarTipo(tipo) {
     formAcesso.classList.remove('hidden');
     nomeInput.classList.remove('hidden');
     nomeInput.required = true;
+
+    camposSeguranca.classList.remove('hidden');
+    camposSeguranca.style.display = 'flex';
+    perguntaInput.required = true;
+    respostaInput.required = true;
 
     if (tipo === 'descartar') {
         subtitulo.innerText = 'Preencha seus dados para anunciar objetos para descarte.';
@@ -115,13 +114,23 @@ async function processarAcesso(event) {
     var telefoneLimpo = whatsappDigitado.replace(/\D/g, '');
     var senha = document.getElementById('senha').value;
 
+    if (modoAtual !== 'login') {
+        var senhaValida = /^[A-Za-z0-9]{8,}$/.test(senha);
+        if (!senhaValida) {
+            alert('A senha deve ter no mínimo 8 caracteres e conter apenas letras e números (sem símbolos).');
+            btn.disabled = false;
+            btn.innerText = 'Continuar';
+            return;
+        }
+    }
+
     try {
         var res = await lerBancoGitHub();
         var dados = res.dados;
         var sha = res.sha;
 
         if (modoAtual === 'login') {
-            var usuario = dados.usuarios.find(function(u) {
+            var usuario = dados.usuarios.find(function (u) {
                 var telSalvo = u.whatsapp ? u.whatsapp.replace(/\D/g, '') : '';
                 return telSalvo === telefoneLimpo && u.senha === senha;
             });
@@ -130,12 +139,11 @@ async function processarAcesso(event) {
                 return;
             }
             localStorage.setItem('usuarioLogado', JSON.stringify(usuario));
-            fecharModal();
-            atualizarTelaInicial();
+            redirecionarParaPainel(usuario);
             return;
         }
 
-        var jaExiste = dados.usuarios.some(function(u) {
+        var jaExiste = dados.usuarios.some(function (u) {
             var telSalvo = u.whatsapp ? u.whatsapp.replace(/\D/g, '') : '';
             return telSalvo === telefoneLimpo;
         });
@@ -150,6 +158,8 @@ async function processarAcesso(event) {
             nome: nomeInput.value.trim(),
             whatsapp: whatsappDigitado,
             senha: senha,
+            perguntaSecreta: perguntaInput.value,
+            respostaSecreta: respostaInput.value.trim().toLowerCase(),
             dataCadastro: new Date().toISOString()
         };
 
@@ -157,8 +167,7 @@ async function processarAcesso(event) {
         await salvarBancoGitHub(dados, sha, 'Novo cadastro (' + modoAtual + '): ' + novoUsuario.nome);
 
         localStorage.setItem('usuarioLogado', JSON.stringify(novoUsuario));
-        fecharModal();
-        atualizarTelaInicial();
+        redirecionarParaPainel(novoUsuario);
 
     } catch (erro) {
         alert('Erro ao salvar cadastro. Verifique o console.');
@@ -169,9 +178,121 @@ async function processarAcesso(event) {
     }
 }
 
-function sairHome() {
-    localStorage.removeItem('usuarioLogado');
-    atualizarTelaInicial();
+// --- Funções de Recuperação de Senha ---
+
+function abrirRecuperacaoSenha() {
+    formAcesso.classList.add('hidden');
+    formRecuperar.reset();
+    formRecuperar.classList.remove('hidden');
+
+    var etapaResposta = document.getElementById('etapa-resposta-recuperacao');
+    etapaResposta.classList.add('hidden');
+    etapaResposta.style.display = 'none';
+
+    document.getElementById('rec-resposta').required = false;
+    document.getElementById('rec-nova-senha').required = false;
+    document.getElementById('rec-whatsapp').readOnly = false;
+    document.getElementById('btn-buscar-pergunta').classList.remove('hidden');
+
+    titulo.innerText = 'Recuperar Senha';
+    subtitulo.innerText = 'Informe seu WhatsApp para exibir sua pergunta secreta.';
 }
 
-atualizarTelaInicial();
+async function buscarPerguntaSecreta() {
+    var telDigitado = document.getElementById('rec-whatsapp').value.replace(/\D/g, '');
+    if (telDigitado.length < 10) {
+        alert('Digite um número de WhatsApp válido com DDD.');
+        return;
+    }
+
+    var btnBuscar = document.getElementById('btn-buscar-pergunta');
+    btnBuscar.disabled = true;
+    btnBuscar.innerText = 'Buscando...';
+
+    try {
+        var res = await lerBancoGitHub();
+        var usuario = res.dados.usuarios.find(function (u) {
+            var telSalvo = u.whatsapp ? u.whatsapp.replace(/\D/g, '') : '';
+            return telSalvo === telDigitado;
+        });
+
+        if (!usuario) {
+            alert('Nenhuma conta encontrada com este número de WhatsApp.');
+            return;
+        }
+
+        if (!usuario.perguntaSecreta) {
+            alert('Esta conta foi criada antes da pergunta secreta e não possui recuperação configurada.');
+            return;
+        }
+
+        document.getElementById('texto-pergunta-cadastrada').innerText = usuario.perguntaSecreta;
+        document.getElementById('rec-whatsapp').readOnly = true;
+        btnBuscar.classList.add('hidden');
+
+        var etapaResposta = document.getElementById('etapa-resposta-recuperacao');
+        etapaResposta.classList.remove('hidden');
+        etapaResposta.style.display = 'flex';
+
+        document.getElementById('rec-resposta').required = true;
+        document.getElementById('rec-nova-senha').required = true;
+        subtitulo.innerText = 'Responda corretamente para cadastrar uma nova senha.';
+
+    } catch (e) {
+        console.error(e);
+        alert('Erro ao buscar dados. Tente novamente.');
+    } finally {
+        btnBuscar.disabled = false;
+        btnBuscar.innerText = 'Buscar Pergunta Secreta';
+    }
+}
+
+async function processarRecuperacao(event) {
+    event.preventDefault();
+
+    var telDigitado = document.getElementById('rec-whatsapp').value.replace(/\D/g, '');
+    var respostaDigitada = document.getElementById('rec-resposta').value.trim().toLowerCase();
+    var novaSenha = document.getElementById('rec-nova-senha').value;
+
+    var senhaValida = /^[A-Za-z0-9]{8,}$/.test(novaSenha);
+    if (!senhaValida) {
+        alert('A nova senha deve ter no mínimo 8 caracteres e conter apenas letras e números (sem símbolos).');
+        return;
+    }
+
+    var btnSalvar = document.getElementById('btn-salvar-nova-senha');
+    btnSalvar.disabled = true;
+    btnSalvar.innerText = 'Salvando...';
+
+    try {
+        var res = await lerBancoGitHub();
+        var dados = res.dados;
+        var sha = res.sha;
+
+        var index = dados.usuarios.findIndex(function (u) {
+            var telSalvo = u.whatsapp ? u.whatsapp.replace(/\D/g, '') : '';
+            return telSalvo === telDigitado;
+        });
+
+        if (index === -1) {
+            alert('Usuário não encontrado.');
+            return;
+        }
+
+        if (dados.usuarios[index].respostaSecreta !== respostaDigitada) {
+            alert('Resposta secreta incorreta. Tente novamente.');
+            return;
+        }
+
+        dados.usuarios[index].senha = novaSenha;
+        await salvarBancoGitHub(dados, sha, 'Senha redefinida: ' + dados.usuarios[index].nome);
+        alert('Senha alterada com sucesso! Faça login com a nova senha.');
+        abrirModal('login');
+    } catch (e) {
+        console.error(e);
+        alert('Erro ao redefinir senha.');
+    } finally {
+        btnSalvar.disabled = false;
+        btnSalvar.innerText = 'Redefinir Senha';
+    }
+}

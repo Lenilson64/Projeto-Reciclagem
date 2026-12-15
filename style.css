@@ -138,10 +138,6 @@ body {
     color: var(--secondary);
 }
 
-.icon-box span {
-    font-size: 28px;
-}
-
 .card-text h3 {
     font-size: 1.15rem;
     margin-bottom: 4px;
@@ -155,43 +151,6 @@ body {
 .arrow {
     color: #b0bec5;
     margin-left: auto;
-    font-size: 18px;
-}
-
-/* Como Funciona */
-.como-funciona {
-    background: var(--white);
-    padding: 1.5rem;
-    border-radius: 16px;
-}
-
-.como-funciona h4 {
-    margin-bottom: 1rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    font-size: 0.8rem;
-    letter-spacing: 0.5px;
-}
-
-.steps {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.step {
-    display: flex;
-    flex-direction: column;
-}
-
-.step strong {
-    color: var(--primary);
-    font-size: 0.95rem;
-}
-
-.step span {
-    font-size: 0.85rem;
-    color: var(--text-muted);
 }
 
 /* Modal */
@@ -470,10 +429,6 @@ input:focus, select:focus {
     margin-bottom: 1rem;
 }
 
-.local span {
-    font-size: 16px;
-}
-
 /* Botões de Ação nos Cards */
 .btn-aceitar {
     display: block;
@@ -495,13 +450,14 @@ input:focus, select:focus {
 }
 
 .acoes-duplas .btn-whats,
-.acoes-duplas .btn-concluir {
+.acoes-duplas .btn-concluir,
+.acoes-duplas .btn-editar,
+.acoes-duplas .btn-excluir {
     flex: 1;
-    padding: 12px 8px;
+    padding: 10px 8px;
     border-radius: 10px;
     font-weight: 600;
     font-size: 0.85rem;
-    border: none;
     cursor: pointer;
     text-align: center;
     text-decoration: none;
@@ -510,23 +466,24 @@ input:focus, select:focus {
 .btn-whats {
     background: #25D366;
     color: var(--white);
+    border: none;
 }
 
 .btn-concluir {
     background-color: var(--primary);
     color: var(--white);
+    border: none;
 }
 
-/* Botões do Painel de Descarte */
-.btn-novo-item {
-    background-color: var(--primary);
-    color: var(--white);
-    border: none;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 0.9rem;
-    cursor: pointer;
+.btn-editar {
+    background: transparent;
+    border: 1px solid var(--secondary);
+    color: var(--secondary);
+    transition: 0.2s;
+}
+
+.btn-editar:hover {
+    background-color: var(--secondary-light);
 }
 
 .btn-excluir {
@@ -539,6 +496,23 @@ input:focus, select:focus {
     font-weight: 600;
     cursor: pointer;
     font-size: 0.85rem;
+    transition: 0.2s;
+}
+
+.btn-excluir:hover {
+    background-color: #ffebee;
+}
+
+/* Botão Novo Item (Painel de Descarte) */
+.btn-novo-item {
+    background-color: var(--primary);
+    color: var(--white);
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
 }
 
 /* Mensagens de Estado */
