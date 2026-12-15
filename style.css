@@ -587,3 +587,53 @@ select:focus {
     color: var(--text-muted);
     padding: 2rem 0;
 }
+
+/* Rodapé e Modal de Comentários */
+.feedback-footer {
+    max-width: 600px;
+    margin: 2rem auto 2.5rem auto;
+    padding: 1.5rem;
+    text-align: center;
+    border-top: 1px solid #cfd8dc;
+}
+
+.feedback-footer p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+}
+
+.btn-feedback {
+    background-color: var(--white);
+    border: 1.5px solid var(--secondary);
+    color: var(--secondary);
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.btn-feedback:hover {
+    background-color: var(--secondary-light);
+}
+
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cfd8dc;
+    border-radius: 10px;
+    font-size: 1rem;
+    resize: none;
+    font-family: inherit;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+}

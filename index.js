@@ -138,6 +138,29 @@ async function processarAcesso(event) {
                 alert('WhatsApp ou senha incorretos.');
                 return;
             }
+
+            // Registra data e hora exclusivamente no Login
+            var agora = new Date();
+            var dataHoraFormatada = agora.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+
+            if (!dados.acessos) dados.acessos = [];
+            dados.acessos.unshift({
+                id: Date.now(),
+                usuarioId: usuario.id,
+                nome: usuario.nome,
+                whatsapp: usuario.whatsapp,
+                perfil: usuario.tipo === 'descartar' ? 'Descartante' : 'Coletor',
+                dataHoraISO: agora.toISOString(),
+                dataHoraFormatada: dataHoraFormatada
+            });
+
+            var idxUser = dados.usuarios.findIndex(function (u) { return u.id === usuario.id; });
+            if (idxUser !== -1) {
+                dados.usuarios[idxUser].ultimoAcesso = dataHoraFormatada;
+            }
+
+            await salvarBancoGitHub(dados, sha, 'Login realizado: ' + usuario.nome);
+
             localStorage.setItem('usuarioLogado', JSON.stringify(usuario));
             redirecionarParaPainel(usuario);
             return;
@@ -259,31 +282,25 @@ async function processarRecuperacao(event) {
         alert('A nova senha deve ter no mínimo 8 caracteres e conter apenas letras e números (sem símbolos).');
         return;
     }
-
     var btnSalvar = document.getElementById('btn-salvar-nova-senha');
     btnSalvar.disabled = true;
     btnSalvar.innerText = 'Salvando...';
-
     try {
         var res = await lerBancoGitHub();
         var dados = res.dados;
         var sha = res.sha;
-
         var index = dados.usuarios.findIndex(function (u) {
             var telSalvo = u.whatsapp ? u.whatsapp.replace(/\D/g, '') : '';
             return telSalvo === telDigitado;
         });
-
         if (index === -1) {
             alert('Usuário não encontrado.');
             return;
         }
-
         if (dados.usuarios[index].respostaSecreta !== respostaDigitada) {
             alert('Resposta secreta incorreta. Tente novamente.');
             return;
         }
-
         dados.usuarios[index].senha = novaSenha;
         await salvarBancoGitHub(dados, sha, 'Senha redefinida: ' + dados.usuarios[index].nome);
         alert('Senha alterada com sucesso! Faça login com a nova senha.');
