@@ -28,7 +28,7 @@ body {
 /* Cabeçalho */
 .navbar {
     background-color: var(--white);
-    padding: 1rem 1.5rem;
+    padding: 1rem 1.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -46,7 +46,7 @@ body {
 }
 
 .logo h1 {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 700;
 }
 
@@ -56,15 +56,28 @@ body {
     gap: 8px;
 }
 
-.btn-login {
+/* Padrão 1: Botões do Cabeçalho (Excluir Conta e Sair) */
+.btn-login,
+.btn-excluir-conta {
     background: transparent;
-    border: 1.5px solid var(--primary);
-    color: var(--primary);
-    padding: 6px 16px;
+    height: 36px;
+    min-width: 105px;
+    padding: 0 14px;
     border-radius: 20px;
     font-weight: 600;
+    font-size: 0.85rem;
+    line-height: 1;
     cursor: pointer;
     transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.btn-login {
+    border: 1.5px solid var(--primary);
+    color: var(--primary);
 }
 
 .btn-login:hover {
@@ -72,15 +85,8 @@ body {
 }
 
 .btn-excluir-conta {
-    background: transparent;
     border: 1.5px solid #e53935;
     color: #e53935;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-weight: 600;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: 0.2s;
 }
 
 .btn-excluir-conta:hover {
@@ -254,10 +260,12 @@ form {
 input,
 select {
     width: 100%;
-    padding: 12px 14px;
+    height: 48px;
+    padding: 0 14px;
     border: 1px solid #cfd8dc;
     border-radius: 10px;
     font-size: 1rem;
+    background-color: var(--white);
 }
 
 input:focus,
@@ -270,16 +278,27 @@ select:focus {
     display: none;
 }
 
+/* Padrão 2: Botões Principais de Formulário (Modal) */
 .btn-submit {
+    width: 100%;
+    height: 48px;
     background-color: var(--primary);
     color: var(--white);
     border: none;
-    padding: 14px;
+    padding: 0 16px;
     border-radius: 10px;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
     margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.btn-submit:hover {
+    opacity: 0.92;
 }
 
 /* Banner Superior dos Painéis */
@@ -294,13 +313,32 @@ select:focus {
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
+/* Padrão 3: Botões do Banner Superior (+ Descartar e Atualizar) */
+.btn-novo-item,
+.badge {
+    height: 38px;
+    min-width: 110px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.btn-novo-item {
+    background-color: var(--primary);
+    color: var(--white);
+    border: none;
+}
+
 .badge {
     background: var(--primary-light);
     color: var(--primary);
-    font-size: 0.8rem;
-    padding: 6px 12px;
-    border-radius: 12px;
-    font-weight: 600;
+    border: none;
 }
 
 /* Resumo de Coletas Concluídas */
@@ -376,13 +414,18 @@ select:focus {
 }
 
 .filtro-btn {
+    flex: 1;
+    height: 38px;
     background: var(--white);
     border: 1px solid #cfd8dc;
-    padding: 8px 16px;
+    padding: 0 12px;
     border-radius: 20px;
     font-size: 0.85rem;
     cursor: pointer;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .filtro-btn.ativo {
@@ -400,7 +443,7 @@ select:focus {
     background-color: var(--white);
     border-radius: 12px;
     font-size: 0.9rem;
-    padding: 10px 14px;
+    height: 44px;
 }
 
 /* Lista e Cards de Itens */
@@ -467,19 +510,26 @@ select:focus {
     margin-bottom: 1rem;
 }
 
-/* Botões de Ação nos Cards */
-.btn-aceitar {
-    display: block;
+/* Padrão 4: Todos os Botões de Ação nos Cards (Mesma Altura e Fonte) */
+.btn-aceitar,
+.btn-whats,
+.btn-concluir,
+.btn-editar,
+.btn-excluir {
+    height: 44px;
     width: 100%;
-    text-align: center;
-    padding: 12px;
+    padding: 0 12px;
     border-radius: 10px;
     font-weight: 600;
-    border: none;
+    font-size: 0.85rem;
+    line-height: 1.1;
     cursor: pointer;
-    font-size: 0.95rem;
-    background: var(--secondary);
-    color: var(--white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    transition: 0.2s;
 }
 
 .acoes-duplas {
@@ -487,18 +537,14 @@ select:focus {
     gap: 8px;
 }
 
-.acoes-duplas .btn-whats,
-.acoes-duplas .btn-concluir,
-.acoes-duplas .btn-editar,
-.acoes-duplas .btn-excluir {
+.acoes-duplas>* {
     flex: 1;
-    padding: 10px 8px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 0.85rem;
-    cursor: pointer;
-    text-align: center;
-    text-decoration: none;
+}
+
+.btn-aceitar {
+    background: var(--secondary);
+    color: var(--white);
+    border: none;
 }
 
 .btn-whats {
@@ -515,9 +561,8 @@ select:focus {
 
 .btn-editar {
     background: transparent;
-    border: 1px solid var(--secondary);
+    border: 1.5px solid var(--secondary);
     color: var(--secondary);
-    transition: 0.2s;
 }
 
 .btn-editar:hover {
@@ -526,31 +571,12 @@ select:focus {
 
 .btn-excluir {
     background: transparent;
-    border: 1px solid #e53935;
+    border: 1.5px solid #e53935;
     color: #e53935;
-    width: 100%;
-    padding: 10px;
-    border-radius: 10px;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 0.85rem;
-    transition: 0.2s;
 }
 
 .btn-excluir:hover {
     background-color: #ffebee;
-}
-
-/* Botão Novo Item (Painel de Descarte) */
-.btn-novo-item {
-    background-color: var(--primary);
-    color: var(--white);
-    border: none;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 0.9rem;
-    cursor: pointer;
 }
 
 /* Mensagens de Estado */
