@@ -18,7 +18,7 @@ function abrirModalNovoItem() {
 }
 
 function abrirModalEditarItem(idItem) {
-    var item = listaCache.find(function(i) { return i.id === idItem; });
+    var item = listaCache.find(function (i) { return i.id === idItem; });
     if (!item) return;
 
     document.getElementById('item-id-edicao').value = item.id;
@@ -45,9 +45,9 @@ async function carregarMeusItens() {
     try {
         var res = await lerBancoGitHub();
         var dados = res.dados;
-        listaCache = dados.descartes.filter(function(item) {
+        listaCache = dados.descartes.filter(function (item) {
             var telItem = item.whatsapp ? item.whatsapp.replace(/\D/g, '') : '';
-            return telItem === meuTel;
+            return telItem === meuTel && item.status !== 'cancelado_descartante';
         });
 
         listaEl.innerHTML = '';
@@ -57,8 +57,8 @@ async function carregarMeusItens() {
             return;
         }
 
-        listaCache.forEach(function(item) {
-            var textoStatus = 'Disponível';
+        listaCache.forEach(function (item) {
+            var textoStatus = 'Aguardando Coletor';
             if (item.status === 'reservado') {
                 textoStatus = 'Coleta aceita por ' + (item.nomeColetor || 'Coletor');
             } else if (item.status === 'concluido') {
@@ -67,24 +67,39 @@ async function carregarMeusItens() {
 
             var obsHtml = item.observacao ? '<p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">Obs: ' + item.observacao + '</p>' : '';
 
+            // Aviso quando o coletor cancelou uma retirada anteriormente aceita
+            var avisoColetorHtml = '';
+            if (item.status === 'disponivel' && item.canceladoPeloColetor) {
+                var nomeEx = item.exColetorNome ? ' (' + item.exColetorNome + ')' : '';
+                avisoColetorHtml =
+                    '<div style="background: #fff3e0; color: #e65100; padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">' +
+                    '<span>⚠️ Coleta cancelada pelo coletor' + nomeEx + '. O item voltou para a fila.</span>' +
+                    '<button onclick="dispensarAvisoColetor(' + item.id + ')" style="background: #e65100; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; white-space: nowrap;">Ok</button>' +
+                    '</div>';
+            }
+
             var botoesHtml = '';
             if (item.status === 'disponivel') {
                 botoesHtml =
                     '<div class="acoes-duplas">' +
-                        '<button class="btn-editar" onclick="abrirModalEditarItem(' + item.id + ')">Editar</button>' +
-                        '<button class="btn-excluir" onclick="removerItem(' + item.id + ')">Excluir</button>' +
+                    '<button class="btn-editar" onclick="abrirModalEditarItem(' + item.id + ')">Editar</button>' +
+                    '<button class="btn-excluir" onclick="removerItem(' + item.id + ')">Excluir</button>' +
                     '</div>';
+            } else if (item.status === 'reservado') {
+                botoesHtml =
+                    '<button class="btn-excluir" onclick="removerItem(' + item.id + ')">Cancelar / Excluir Item</button>';
             }
 
             var card = document.createElement('div');
             card.className = 'item-card';
-            card.innerHTML = 
+            card.innerHTML =
                 '<div class="item-header">' +
-                    '<span class="local" style="margin:0;">' + ICONE_PIN_SVG + ' ' + item.bairro.toUpperCase() + '</span>' +
-                    '<span class="status-tag ' + item.status + '">' + textoStatus + '</span>' +
+                '<span class="local" style="margin:0;">' + ICONE_PIN_SVG + ' ' + item.bairro.toUpperCase() + '</span>' +
+                '<span class="status-tag ' + item.status + '">' + textoStatus + '</span>' +
                 '</div>' +
                 '<h3 style="margin-top:8px;">' + item.item + '</h3>' +
                 obsHtml +
+                avisoColetorHtml +
                 botoesHtml;
 
             listaEl.appendChild(card);
@@ -92,6 +107,25 @@ async function carregarMeusItens() {
     } catch (e) {
         console.error(e);
         listaEl.innerHTML = '<p class="erro">Erro ao carregar seus itens.</p>';
+    }
+}
+
+async function dispensarAvisoColetor(idItem) {
+    try {
+        var res = await lerBancoGitHub();
+        var dados = res.dados;
+        var sha = res.sha;
+
+        var index = dados.descartes.findIndex(function (i) { return i.id === idItem; });
+        if (index !== -1) {
+            dados.descartes[index].canceladoPeloColetor = false;
+            dados.descartes[index].exColetorNome = null;
+        }
+
+        await salvarBancoGitHub(dados, sha, 'Aviso de cancelamento do coletor lido: #' + idItem);
+        carregarMeusItens();
+    } catch (e) {
+        console.error(e);
     }
 }
 
@@ -112,7 +146,7 @@ async function salvarDescarte(event) {
         var sha = res.sha;
 
         if (idEdicao) {
-            var index = dados.descartes.findIndex(function(i) { return i.id === Number(idEdicao); });
+            var index = dados.descartes.findIndex(function (i) { return i.id === Number(idEdicao); });
             if (index !== -1) {
                 dados.descartes[index].item = nomeObj;
                 dados.descartes[index].bairro = bairroObj;
@@ -154,11 +188,17 @@ async function removerItem(idItem) {
         var dados = res.dados;
         var sha = res.sha;
 
-        dados.descartes = dados.descartes.filter(function(i) {
-            return i.id !== idItem;
-        });
+        var index = dados.descartes.findIndex(function (i) { return i.id === idItem; });
+        if (index !== -1) {
+            if (dados.descartes[index].status === 'reservado') {
+                dados.descartes[index].status = 'cancelado_descartante';
+                dados.descartes[index].dataCancelamento = new Date().toISOString();
+            } else {
+                dados.descartes.splice(index, 1);
+            }
+        }
 
-        await salvarBancoGitHub(dados, sha, 'Item removido pelo usuário: #' + idItem);
+        await salvarBancoGitHub(dados, sha, 'Item excluído pelo descartante: #' + idItem);
         carregarMeusItens();
     } catch (e) {
         console.error(e);
@@ -166,14 +206,76 @@ async function removerItem(idItem) {
     }
 }
 
+function abrirModalExcluirConta() {
+    document.getElementById('form-excluir-conta').reset();
+    document.getElementById('modal-excluir-conta').classList.remove('hidden');
+}
+
+function fecharModalExcluirConta() {
+    document.getElementById('modal-excluir-conta').classList.add('hidden');
+    document.getElementById('form-excluir-conta').reset();
+}
+
+async function confirmarExclusaoConta(event) {
+    event.preventDefault();
+    var senhaDigitada = document.getElementById('senha-confirmacao-exclusao').value;
+    var meuTel = usuario.whatsapp.replace(/\D/g, '');
+
+    var btn = document.getElementById('btn-confirmar-exclusao');
+    btn.disabled = true;
+    btn.innerText = 'Excluindo...';
+
+    try {
+        var res = await lerBancoGitHub();
+        var dados = res.dados;
+        var sha = res.sha;
+
+        var userBanco = dados.usuarios.find(function (u) {
+            var telSalvo = u.whatsapp ? u.whatsapp.replace(/\D/g, '') : '';
+            return telSalvo === meuTel;
+        });
+        if (!userBanco || userBanco.senha !== senhaDigitada) {
+            alert('Senha incorreta. A exclusão foi bloqueada.');
+            return;
+        }
+        dados.usuarios = dados.usuarios.filter(function (u) {
+            var telSalvo = u.whatsapp ? u.whatsapp.replace(/\D/g, '') : '';
+            return telSalvo !== meuTel;
+        });
+        var novaListaDescartes = [];
+        dados.descartes.forEach(function (item) {
+            var telItem = item.whatsapp ? item.whatsapp.replace(/\D/g, '') : '';
+            if (telItem === meuTel) {
+                if (item.status === 'reservado') {
+                    item.status = 'cancelado_descartante';
+                    item.dataCancelamento = new Date().toISOString();
+                    novaListaDescartes.push(item);
+                } else if (item.status === 'concluido') {
+                    novaListaDescartes.push(item);
+                }
+            } else {
+                novaListaDescartes.push(item);
+            }
+        });
+        dados.descartes = novaListaDescartes;
+        await salvarBancoGitHub(dados, sha, 'Conta de descartante excluída: ' + usuario.nome);
+        localStorage.removeItem('usuarioLogado');
+        alert('Seu cadastro foi excluído com sucesso.');
+        window.location.href = 'index.html';
+    } catch (e) {
+        console.error(e);
+        alert('Erro ao excluir cadastro. Tente novamente.');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = 'Confirmar Exclusão Definitiva';
+    }
+}
 function sair() {
     localStorage.removeItem('usuarioLogado');
     window.location.href = 'index.html';
 }
-
 var params = new URLSearchParams(window.location.search);
 if (params.get('acao') === 'novo') {
     abrirModalNovoItem();
 }
-
 carregarMeusItens();

@@ -1,19 +1,27 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Área de Coleta - EcoConecta</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <header class="navbar">
         <div class="logo">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                    d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
+            </svg>
             <h1>Área de Coleta</h1>
         </div>
-        <button class="btn-login" onclick="sair()">Sair</button>
+        <div class="nav-actions">
+            <button class="btn-excluir-conta" onclick="abrirModalExcluirConta()">Excluir Conta</button>
+            <button class="btn-login" onclick="sair()">Sair</button>
+        </div>
     </header>
 
     <main class="container">
@@ -27,7 +35,10 @@
 
         <div class="resumo-box">
             <div class="resumo-header">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                </svg>
                 <h4>Minhas Coletas Concluídas</h4>
             </div>
             <div class="resumo-dados">
@@ -42,9 +53,12 @@
         </div>
 
         <div class="filtros">
-            <button id="btn-tab-disponivel" class="filtro-btn ativo" onclick="filtrarStatus('disponivel', this)">Disponíveis</button>
-            <button id="btn-tab-minhas" class="filtro-btn" onclick="filtrarStatus('reservado', this)">Minhas Coletas</button>
-            <button id="btn-tab-concluido" class="filtro-btn" onclick="filtrarStatus('concluido', this)">Concluídas</button>
+            <button id="btn-tab-disponivel" class="filtro-btn ativo"
+                onclick="filtrarStatus('disponivel', this)">Disponíveis</button>
+            <button id="btn-tab-minhas" class="filtro-btn" onclick="filtrarStatus('reservado', this)">Minhas
+                Coletas</button>
+            <button id="btn-tab-concluido" class="filtro-btn"
+                onclick="filtrarStatus('concluido', this)">Concluídas</button>
         </div>
 
         <div class="filtro-bairro-box">
@@ -58,7 +72,24 @@
         </div>
     </main>
 
+    <!-- Modal de Confirmação para Excluir Cadastro -->
+    <div id="modal-excluir-conta" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" onclick="fecharModalExcluirConta()">&times;</span>
+            <h3 style="color: #e53935;">Excluir Cadastro</h3>
+            <p>Esta ação apagará sua conta e seu histórico de coletas. Itens em andamento voltarão a ficar disponíveis.
+                Digite sua senha para confirmar.</p>
+
+            <form id="form-excluir-conta" onsubmit="confirmarExclusaoConta(event)">
+                <input type="password" id="senha-confirmacao-exclusao" placeholder="Digite sua senha atual" required>
+                <button type="submit" id="btn-confirmar-exclusao" class="btn-submit"
+                    style="background-color: #e53935;">Confirmar Exclusão Definitiva</button>
+            </form>
+        </div>
+    </div>
+
     <script src="github-db.js"></script>
     <script src="recolher.js"></script>
 </body>
+
 </html>

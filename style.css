@@ -1,7 +1,10 @@
 :root {
-    --primary: #2e7d32;       /* Verde principal */
-    --primary-light: #e8f5e9; /* Verde claro fundo */
-    --secondary: #0277bd;     /* Azul para coleta */
+    --primary: #2e7d32;
+    /* Verde principal */
+    --primary-light: #e8f5e9;
+    /* Verde claro fundo */
+    --secondary: #0277bd;
+    /* Azul para coleta */
     --secondary-light: #e1f5fe;
     --bg: #f4f6f8;
     --text: #263238;
@@ -29,7 +32,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -47,6 +50,12 @@ body {
     font-weight: 700;
 }
 
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .btn-login {
     background: transparent;
     border: 1.5px solid var(--primary);
@@ -60,6 +69,22 @@ body {
 
 .btn-login:hover {
     background: var(--primary-light);
+}
+
+.btn-excluir-conta {
+    background: transparent;
+    border: 1.5px solid #e53935;
+    color: #e53935;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-excluir-conta:hover {
+    background-color: #ffebee;
 }
 
 /* Container Principal */
@@ -100,7 +125,7 @@ body {
     display: flex;
     align-items: center;
     gap: 1rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
     cursor: pointer;
     transition: transform 0.2s, box-shadow 0.2s;
     border: 2px solid transparent;
@@ -160,7 +185,7 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -185,14 +210,20 @@ body {
     .modal {
         align-items: center;
     }
+
     .modal-content {
         border-radius: 16px;
     }
 }
 
 @keyframes slideUp {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
 }
 
 .close-btn {
@@ -220,7 +251,8 @@ form {
     gap: 12px;
 }
 
-input, select {
+input,
+select {
     width: 100%;
     padding: 12px 14px;
     border: 1px solid #cfd8dc;
@@ -228,7 +260,8 @@ input, select {
     font-size: 1rem;
 }
 
-input:focus, select:focus {
+input:focus,
+select:focus {
     outline: none;
     border-color: var(--primary);
 }
@@ -258,7 +291,7 @@ input:focus, select:focus {
     padding: 1rem;
     border-radius: 12px;
     margin-bottom: 1rem;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
 .badge {
@@ -277,7 +310,7 @@ input:focus, select:focus {
     padding: 1rem 1.25rem;
     margin-bottom: 1.25rem;
     border-left: 4px solid var(--primary);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .resumo-header {
@@ -381,7 +414,7 @@ input:focus, select:focus {
     background: var(--white);
     padding: 1.25rem;
     border-radius: 14px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .item-header {
@@ -413,6 +446,11 @@ input:focus, select:focus {
 .status-tag.concluido {
     background: var(--primary-light);
     color: var(--primary);
+}
+
+.status-tag.cancelado_descartante {
+    background: #ffebee;
+    color: #c62828;
 }
 
 .item-card h3 {
@@ -516,7 +554,9 @@ input:focus, select:focus {
 }
 
 /* Mensagens de Estado */
-.loading, .vazio, .erro {
+.loading,
+.vazio,
+.erro {
     text-align: center;
     color: var(--text-muted);
     padding: 2rem 0;
