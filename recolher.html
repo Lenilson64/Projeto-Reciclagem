@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área de Coleta - Recicla+</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo" style="cursor: pointer;" onclick="window.location.href='index.html'">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            <h1>Área de Coleta</h1>
+        </div>
+        <button class="btn-login" onclick="sair()">Sair</button>
+    </header>
+
+    <main class="container">
+        <div class="user-banner">
+            <div>
+                <p>Coletor: <strong id="nome-coletor">...</strong></p>
+                <small style="color: var(--text-muted);">Gerencie suas coletas</small>
+            </div>
+            <button onclick="carregarItens()" class="badge" style="border:none; cursor:pointer;">↻ Atualizar</button>
+        </div>
+
+        <div class="resumo-box">
+            <div class="resumo-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <h4>Minhas Coletas Concluídas</h4>
+            </div>
+            <div class="resumo-dados">
+                <div class="resumo-total">
+                    <strong id="total-concluidas">0</strong>
+                    <span>Total recolhido</span>
+                </div>
+                <div id="resumo-bairros" class="resumo-tags">
+                    <small>Nenhuma coleta finalizada ainda.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="filtros">
+            <button id="btn-tab-disponivel" class="filtro-btn ativo" onclick="filtrarStatus('disponivel', this)">Disponíveis</button>
+            <button id="btn-tab-minhas" class="filtro-btn" onclick="filtrarStatus('reservado', this)">Minhas Coletas</button>
+            <button id="btn-tab-concluido" class="filtro-btn" onclick="filtrarStatus('concluido', this)">Concluídas</button>
+        </div>
+
+        <div class="filtro-bairro-box">
+            <select id="select-bairro" onchange="filtrarBairro(this.value)">
+                <option value="todos">Todos os bairros</option>
+            </select>
+        </div>
+
+        <div id="lista-descartes" class="lista-itens">
+            <p class="loading">Buscando itens cadastrados...</p>
+        </div>
+    </main>
+
+    <script src="github-db.js"></script>
+    <script src="recolher.js"></script>
+</body>
+</html>

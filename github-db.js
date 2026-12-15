@@ -1,0 +1,31 @@
+var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxHc4VCF0kFHyuBlORIdQHNAHiUt7uTEGDVsgI0QhhHlkuuANXsNcdNR4VMWl2Clo7E/exec';
+
+async function lerBancoGitHub() {
+    var response = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now());
+    if (!response.ok) {
+        throw new Error('Erro ao ler dados do Google Sheets');
+    }
+    var dados = await response.json();
+    return {
+        dados: dados,
+        sha: 'sheets-ok'
+    };
+}
+
+async function salvarBancoGitHub(novosDados, sha, mensagemCommit) {
+    console.log('Salvando no Google Sheets:', mensagemCommit);
+    
+    // Usa text/plain para evitar bloqueio de preflight CORS do navegador com Apps Script
+    var response = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(novosDados)
+    });
+
+    if (!response.ok) {
+        throw new Error('Erro ao gravar dados no Google Sheets');
+    }
+    return await response.json();
+}

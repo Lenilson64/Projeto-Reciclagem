@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Descartes - Recicla+</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo" style="cursor: pointer;" onclick="window.location.href='index.html'">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            <h1>Meus Descartes</h1>
+        </div>
+        <button class="btn-login" onclick="sair()">Sair</button>
+    </header>
+
+    <main class="container">
+        <div class="user-banner">
+            <div>
+                <p>Olá, <strong id="nome-usuario">...</strong>!</p>
+                <small style="color: var(--text-muted);">Gerencie seus objetos para coleta</small>
+            </div>
+            <button onclick="abrirModalNovoItem()" class="btn-novo-item">+ Descartar</button>
+        </div>
+
+        <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--text-muted);">Meus Objetos Cadastrados</h3>
+
+        <div id="lista-meus-descartes" class="lista-itens">
+            <p class="loading">Carregando seus itens...</p>
+        </div>
+    </main>
+
+    <!-- Modal para Cadastrar ou Editar Objeto -->
+    <div id="modal-item" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn" onclick="fecharModalItem()">&times;</span>
+            <h3 id="modal-item-titulo">Cadastrar Objeto</h3>
+            <p id="modal-item-subtitulo">Informe o que você precisa descartar e o bairro.</p>
+            
+            <form id="form-item" onsubmit="salvarDescarte(event)">
+                <input type="hidden" id="item-id-edicao">
+                <input type="text" id="item-nome" placeholder="O que é? (Ex: Sofá 2 lugares, TV antiga)" required>
+                <input type="text" id="item-bairro" placeholder="Bairro para retirada" oninput="this.value = this.value.toUpperCase()" required>
+                <input type="text" id="item-obs" placeholder="Observação (Ex: Precisa desmontar)">
+
+                <button type="submit" id="btn-salvar-item" class="btn-submit">Disponibilizar para Coleta</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="github-db.js"></script>
+    <script src="descartar.js"></script>
+</body>
+</html>
