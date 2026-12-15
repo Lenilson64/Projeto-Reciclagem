@@ -313,3 +313,44 @@ async function processarRecuperacao(event) {
         btnSalvar.innerText = 'Redefinir Senha';
     }
 }
+
+async function carregarUltimosFeedbacks() {
+    var containerEl = document.getElementById('lista-feedbacks-home');
+    if (!containerEl) return;
+
+    try {
+        var res = await lerBancoGitHub();
+        var comentarios = (res.dados && res.dados.comentarios) ? res.dados.comentarios : [];
+
+        // Pega os 3 comentários mais recentes
+        var ultimosTres = comentarios.slice(0, 3);
+
+        if (ultimosTres.length === 0) {
+            containerEl.innerHTML = '<p class="vazio" style="padding: 1rem 0;">Ainda não há comentários registrados.</p>';
+            return;
+        }
+
+        containerEl.innerHTML = '';
+
+        ultimosTres.forEach(function (item) {
+            var card = document.createElement('div');
+            card.className = 'feedback-item-home';
+
+            var nomeAutor = item.autor || 'Usuário';
+            var tipoFeedback = item.tipo || 'Comentário';
+            var mensagemTexto = item.mensagem || '';
+
+            card.innerHTML =
+                '<div class="fb-autor">Por: ' + nomeAutor + '</div>' +
+                '<div class="fb-tipo">' + tipoFeedback + '</div>' +
+                '<div class="fb-caixa-texto">' + mensagemTexto + '</div>';
+
+            containerEl.appendChild(card);
+        });
+    } catch (e) {
+        console.error(e);
+        containerEl.innerHTML = '<p class="erro" style="padding: 1rem 0;">Não foi possível carregar os comentários.</p>';
+    }
+}
+
+carregarUltimosFeedbacks();

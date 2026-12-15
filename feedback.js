@@ -5,7 +5,7 @@
 
     var containerHTML =
         '<footer class="feedback-footer">' +
-        '<p>Este projeto está sendo útil? Ajude-nos a melhorar e mostre sua opnião. <p>Deixe um comentário, crítica ou sugestão, clicando no botão abaixo.</p>' +
+        '<p>Este projeto está sendo útil? Ajude-nos a melhorar e mostre sua opinião.</p> <p>Deixe um comentário, crítica ou sugestão, clicando no botão abaixo.</p>' +
         '<button type="button" class="btn-feedback" onclick="abrirModalFeedback()">Escrever comentário</button>' +
         '</footer>' +
         '<div id="modal-feedback" class="modal hidden">' +
